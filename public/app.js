@@ -23,21 +23,24 @@ function makeCard(item) {
 }
 async function loadAnnouncements() {
   status.textContent = "Загрузка объявлений…";
-  status.classList.remove("error");
+  status.classList.remove('error');
   reload.disabled = true;
   list.replaceChildren();
   try {
-    // TODO 1: отправьте GET-запрос на /api/announcements с помощью fetch.
-    // TODO 2: проверьте response.ok; при ошибке выбросьте Error.
-    // TODO 3: получите JSON и извлеките массив items.
-    // TODO 4: создайте карточки через makeCard и добавьте их в list.
-    // TODO 5: обновите count и status (учтите пустой массив).
-  } catch (error) {
-    // TODO 6: покажите понятное сообщение об ошибке и добавьте класс error.
-    console.error(error);
+    const response=await fetch(`/api/announcements`);
+    if(!response.ok)throw new Error(`HTTP ${response.status}`);
+    const data=await response.json();
+    if(!Array.isArray(data.items))throw new Error('Некорректный формат ответа, бро');
+    for(const item of data.items)list.append(makeCard(item));
+    count.textContent=data.items.length;
+    status.textContent=data.items.length ? 'Обьявления успешно загружены' : 'Пока нет обьявлений';
+
+  } catch (error) {status.textContent= 'Не удалось получить объявления: '+error.message;status.classList.add('error');count.textContent="-";console.error(error);
+
   } finally {
     reload.disabled = false;
   }
 }
 reload.addEventListener("click", loadAnnouncements);
-// TODO 7: загрузите данные при первом открытии страницы.
+loadAnnouncements();
+
